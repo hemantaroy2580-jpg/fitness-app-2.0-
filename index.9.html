@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>APEX FITNESS — Forge Your Best Self</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg:       #0a0c0f;
+    --bg2:      #10141a;
+    --bg3:      #161b24;
+    --accent:   #c8f135;
+    --accent2:  #7cfc3c;
+    --white:    #f0f4e8;
+    --muted:    #6b7a8d;
+    --border:   rgba(200,241,53,0.12);
+    --radius:   14px;
+    --transition: 0.32s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ─────────── NAVBAR ─────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5vw;
+    height: 68px;
+    background: rgba(10,12,15,0.85);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    transition: var(--transition);
+  }
+  nav.scrolled { background: rgba(10,12,15,0.97); }
+
+  .nav-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1.6rem;
+    letter-spacing: 0.05em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex; gap: 2.4rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color var(--transition);
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; left: 0; bottom: -4px;
+    width: 0; height: 2px;
+    background: var(--accent);
+    transition: width var(--transition);
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    background: var(--accent);
+    color: #0a0c0f !important;
+    padding: 0.42rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 700 !important;
+    transition: background var(--transition), transform var(--transition) !important;
+  }
+  .nav-cta:hover { background: var(--accent2) !important; transform: translateY(-1px); }
+  .nav-cta::after { display: none !important; }
+
+  /* hamburger */
+  .hamburger {
+    display: none;
+    flex-direction: column; gap: 5px;
+    cursor: pointer; padding: 4px;
+    background: none; border: none;
+  }
+  .hamburger span {
+    display: block; width: 26px; height: 2px;
+    background: var(--white);
+    transition: var(--transition);
+    border-radius: 2px;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .mobile-menu {
+    display: none;
+    position: fixed; top: 68px; left: 0; right: 0;
+    background: rgba(10,12,15,0.98);
+    backdrop-filter: blur(20px);
+    padding: 2rem 5vw;
+    border-bottom: 1px solid var(--border);
+    z-index: 999;
+    flex-direction: column; gap: 1.4rem;
+    animation: slideDown 0.3s ease;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    color: var(--white); text-decoration: none;
+    font-size: 1.1rem; font-weight: 500;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+    transition: color var(--transition);
+  }
+  .mobile-menu a:hover { color: var(--accent); }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─────────── HERO ─────────── */
+  #home {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 100px 5vw 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* diagonal grid bg */
+  #home::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(200,241,53,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,241,53,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  /* glow orbs */
+  #home::after {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    right: -100px; top: 50%;
+    transform: translateY(-50%);
+    background: radial-gradient(circle, rgba(200,241,53,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-content {
+    max-width: 700px;
+    position: relative; z-index: 1;
+  }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(200,241,53,0.1);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.38rem 0.9rem;
+    border-radius: 100px;
+    margin-bottom: 1.6rem;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.1s forwards;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 1.4s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  .hero-h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(3.4rem, 9vw, 7.5rem);
+    line-height: 0.92;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.2s forwards;
+  }
+  .hero-h1 .accent-line { color: var(--accent); display: block; }
+
+  .hero-desc {
+    margin-top: 1.8rem;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    max-width: 480px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.35s forwards;
+  }
+
+  .hero-actions {
+    margin-top: 2.4rem;
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.5s forwards;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0c0f;
+    border: none;
+    padding: 0.9rem 2.2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
+    box-shadow: 0 0 0 0 rgba(200,241,53,0.4);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    background: var(--accent2);
+    box-shadow: 0 8px 30px rgba(200,241,53,0.25);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--white);
+    border: 1px solid rgba(240,244,232,0.2);
+    padding: 0.9rem 2.2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex; align-items: center;
+    transition: border-color var(--transition), color var(--transition), transform var(--transition);
+  }
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .hero-stats {
+    margin-top: 4rem;
+    display: flex; gap: 3rem; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.65s forwards;
+  }
+  .stat-item { }
+  .stat-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 2.4rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 0.2rem;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─────────── SECTIONS SHARED ─────────── */
+  section { padding: 100px 5vw; }
+
+  .section-label {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  .section-sub {
+    color: var(--muted);
+    font-size: 0.97rem;
+    line-height: 1.7;
+    max-width: 520px;
+    margin-bottom: 3rem;
+  }
+
+  /* reveal animation */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─────────── WORKOUTS ─────────── */
+  #workouts { background: var(--bg2); }
+
+  .workout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .workout-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+  }
+  .workout-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--transition);
+  }
+  .workout-card:hover { transform: translateY(-6px); border-color: rgba(200,241,53,0.3); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+  .workout-card:hover::before { transform: scaleX(1); }
+
+  .card-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.28rem 0.7rem;
+    border-radius: 4px;
+    margin-bottom: 1.2rem;
+  }
+  .badge-beginner  { background: rgba(76,204,112,0.15); color: #4ccc70; }
+  .badge-inter     { background: rgba(255,184,0,0.15);  color: #ffb800; }
+  .badge-advanced  { background: rgba(255,80,80,0.15);  color: #ff5050; }
+
+  .card-icon {
+    font-size: 2.4rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.55rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin-bottom: 0.6rem;
+  }
+
+  .card-desc {
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.65;
+    margin-bottom: 1.4rem;
+  }
+
+  .card-meta {
+    display: flex; gap: 1rem;
+    font-size: 0.8rem; color: var(--muted);
+  }
+  .card-meta span { display: flex; align-items: center; gap: 0.3rem; }
+
+  .card-exercises {
+    margin-top: 1.2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .exercise-item {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-size: 0.85rem; color: var(--muted);
+  }
+  .exercise-item::before {
+    content: '';
+    width: 5px; height: 5px;
+    background: var(--accent);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ─────────── DIET ─────────── */
+  #diet { background: var(--bg); }
+
+  .diet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.4rem;
+  }
+
+  .diet-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.8rem;
+    transition: transform var(--transition), border-color var(--transition);
+    position: relative;
+  }
+  .diet-card:hover { transform: translateY(-4px); border-color: rgba(200,241,53,0.25); }
+
+  .diet-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .diet-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+  }
+
+  .diet-text {
+    font-size: 0.875rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* ─────────── BMI ─────────── */
+  #bmi { background: var(--bg2); }
+
+  .bmi-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .bmi-form-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2.4rem;
+  }
+
+  .form-group {
+    margin-bottom: 1.4rem;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .input-row { display: flex; gap: 0.8rem; }
+
+  input[type="number"], input[type="text"], input[type="email"], textarea {
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition);
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200,241,53,0.1);
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted); }
+
+  .unit-toggle {
+    display: flex; gap: 0;
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 1.4rem;
+  }
+  .unit-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.7rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    transition: background var(--transition), color var(--transition);
+  }
+  .unit-btn.active { background: var(--accent); color: #0a0c0f; }
+
+  .bmi-result-box {
+    display: flex; flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .bmi-display {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2.4rem;
+    text-align: center;
+    min-height: 240px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+
+  .bmi-number {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 5rem;
+    line-height: 1;
+    color: var(--accent);
+    transition: color 0.4s ease;
+  }
+
+  .bmi-category {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 0.4rem;
+    color: var(--white);
+  }
+
+  .bmi-placeholder { color: var(--muted); font-size: 0.9rem; }
+
+  /* bmi scale */
+  .bmi-scale {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.6rem;
+  }
+  .scale-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .scale-bar {
+    height: 10px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #4ccc70 0%, #ffb800 35%, #ff8000 65%, #ff5050 100%);
+    position: relative;
+    margin-bottom: 0.8rem;
+  }
+  .scale-needle {
+    position: absolute; top: 50%;
+    transform: translateX(-50%) translateY(-50%);
+    width: 16px; height: 16px;
+    background: var(--white);
+    border: 3px solid var(--bg);
+    border-radius: 50%;
+    left: 0%;
+    transition: left 0.5s cubic-bezier(0.4,0,0.2,1);
+    display: none;
+  }
+  .scale-needle.visible { display: block; }
+  .scale-labels {
+    display: flex; justify-content: space-between;
+    font-size: 0.72rem; color: var(--muted);
+  }
+
+  /* ─────────── CONTACT ─────────── */
+  #contact { background: var(--bg); }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .contact-info { }
+  .contact-item {
+    display: flex; gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 1.6rem;
+  }
+  .contact-icon {
+    width: 42px; height: 42px;
+    background: rgba(200,241,53,0.1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .contact-detail h4 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+  }
+  .contact-detail p { font-size: 0.95rem; color: var(--white); }
+
+  .contact-form {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2.4rem;
+  }
+
+  textarea { resize: vertical; min-height: 130px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .success-msg {
+    display: none;
+    background: rgba(200,241,53,0.1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    color: var(--accent);
+    font-size: 0.9rem;
+    text-align: center;
+    margin-top: 1rem;
+  }
+  .success-msg.show { display: block; animation: fadeUp 0.4s ease forwards; }
+
+  /* ─────────── FOOTER ─────────── */
+  footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 3rem 5vw;
+  }
+  .footer-inner {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1.4rem;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-copy { color: var(--muted); font-size: 0.82rem; }
+  .footer-links { display: flex; gap: 1.6rem; }
+  .footer-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.82rem;
+    transition: color var(--transition);
+  }
+  .footer-links a:hover { color: var(--accent); }
+
+  /* ─────────── RESPONSIVE ─────────── */
+  @media (max-width: 900px) {
+    .bmi-wrapper    { grid-template-columns: 1fr; }
+    .contact-grid   { grid-template-columns: 1fr; gap: 2.5rem; }
+    .nav-links      { display: none; }
+    .hamburger      { display: flex; }
+  }
+
+  @media (max-width: 600px) {
+    .form-row       { grid-template-columns: 1fr; }
+    .hero-stats     { gap: 1.8rem; }
+    .input-row      { flex-direction: column; }
+    .footer-inner   { flex-direction: column; align-items: flex-start; }
+    section         { padding: 70px 5vw; }
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav id="navbar">
+  <a href="#home" class="nav-logo">APEX<span>.</span>FIT</a>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#workouts">Workouts</a></li>
+    <li><a href="#diet">Diet</a></li>
+    <li><a href="#bmi">BMI</a></li>
+    <li><a href="#contact" class="nav-cta">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#home"     onclick="closeMobile()">Home</a>
+  <a href="#workouts" onclick="closeMobile()">Workouts</a>
+  <a href="#diet"     onclick="closeMobile()">Diet</a>
+  <a href="#bmi"      onclick="closeMobile()">BMI Calculator</a>
+  <a href="#contact"  onclick="closeMobile()">Contact</a>
+</div>
+
+<!-- ══════════ HERO ══════════ -->
+<section id="home">
+  <div class="hero-content">
+    <div class="hero-tag">🔥 #1 Fitness Platform</div>
+    <h1 class="hero-h1">
+      Forge<br>Your
+      <span class="accent-line">Best Self.</span>
+    </h1>
+    <p class="hero-desc">
+      Science-backed workout plans, personalised nutrition guidance,
+      and a BMI tracker — everything you need to transform your physique
+      and unlock peak performance.
+    </p>
+    <div class="hero-actions">
+      <a href="#workouts" class="btn-primary">
+        Start Training
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#bmi" class="btn-secondary">Check BMI</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">50K+</div>
+        <div class="stat-label">Members</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">200+</div>
+        <div class="stat-label">Workouts</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">98%</div>
+        <div class="stat-label">Satisfaction</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ WORKOUTS ══════════ -->
+<section id="workouts">
+  <div class="reveal">
+    <span class="section-label">Training Plans</span>
+    <h2 class="section-title">Find Your Level</h2>
+    <p class="section-sub">Three structured programmes tailored to every experience level — from first reps to elite competition.</p>
+  </div>
+  <div class="workout-grid reveal">
+
+    <div class="workout-card">
+      <span class="card-badge badge-beginner">Beginner</span>
+      <span class="card-icon">🌱</span>
+      <div class="card-title">Foundation</div>
+      <p class="card-desc">Build solid movement patterns, core stability and metabolic conditioning from the ground up.</p>
+      <div class="card-meta">
+        <span>📅 3×/week</span>
+        <span>⏱ 35 min</span>
+        <span>🔥 220 kcal</span>
+      </div>
+      <div class="card-exercises">
+        <div class="exercise-item">Bodyweight Squats — 3×15</div>
+        <div class="exercise-item">Push-Ups — 3×10</div>
+        <div class="exercise-item">Plank Hold — 3×30s</div>
+        <div class="exercise-item">Glute Bridge — 3×12</div>
+        <div class="exercise-item">Walking Lunges — 2×10</div>
+      </div>
+    </div>
+
+    <div class="workout-card">
+      <span class="card-badge badge-inter">Intermediate</span>
+      <span class="card-icon">⚡</span>
+      <div class="card-title">Momentum</div>
+      <p class="card-desc">Compound lifts, progressive overload and HIIT circuits to break plateaus and build functional strength.</p>
+      <div class="card-meta">
+        <span>📅 4×/week</span>
+        <span>⏱ 55 min</span>
+        <span>🔥 380 kcal</span>
+      </div>
+      <div class="card-exercises">
+        <div class="exercise-item">Barbell Squat — 4×8</div>
+        <div class="exercise-item">Bench Press — 4×8</div>
+        <div class="exercise-item">Romanian Deadlift — 3×10</div>
+        <div class="exercise-item">Pull-Ups — 3×8</div>
+        <div class="exercise-item">HIIT Circuit — 15 min</div>
+      </div>
+    </div>
+
+    <div class="workout-card">
+      <span class="card-badge badge-advanced">Advanced</span>
+      <span class="card-icon">🔱</span>
+      <div class="card-title">Apex Protocol</div>
+      <p class="card-desc">Periodised training with heavy compound lifts, plyometrics and sport-specific conditioning for elite results.</p>
+      <div class="card-meta">
+        <span>📅 5×/week</span>
+        <span>⏱ 75 min</span>
+        <span>🔥 560 kcal</span>
+      </div>
+      <div class="card-exercises">
+        <div class="exercise-item">Deadlift — 5×5 @ 85%</div>
+        <div class="exercise-item">Weighted Pull-Ups — 4×6</div>
+        <div class="exercise-item">Bulgarian Split Squat — 4×8</div>
+        <div class="exercise-item">Plyometric Box Jumps — 4×6</div>
+        <div class="exercise-item">Farmer's Carry — 3×40m</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════ DIET ══════════ -->
+<section id="diet">
+  <div class="reveal">
+    <span class="section-label">Nutrition</span>
+    <h2 class="section-title">Fuel The Machine</h2>
+    <p class="section-sub">Elite performance starts in the kitchen. Apply these evidence-based principles to maximise every session.</p>
+  </div>
+  <div class="diet-grid reveal">
+
+    <div class="diet-card">
+      <span class="diet-icon">💧</span>
+      <div class="diet-title">Hydrate First</div>
+      <p class="diet-text">Drink 2–3 L of water daily. Aim for 500 ml 30 minutes before training to prime muscle function and improve VO₂ output by up to 6%.</p>
+    </div>
+
+    <div class="diet-card">
+      <span class="diet-icon">🥩</span>
+      <div class="diet-title">Protein Priority</div>
+      <p class="diet-text">Target 1.6–2.2 g of protein per kg of bodyweight. Prioritise lean sources: chicken breast, salmon, Greek yoghurt, and eggs for muscle protein synthesis.</p>
+    </div>
+
+    <div class="diet-card">
+      <span class="diet-icon">🍚</span>
+      <div class="diet-title">Carb Timing</div>
+      <p class="diet-text">Consume complex carbs 1–2 hours pre-workout for sustained energy. Post-workout, fast-digesting carbs help replenish glycogen rapidly.</p>
+    </div>
+
+    <div class="diet-card">
+      <span class="diet-icon">🥑</span>
+      <div class="diet-title">Healthy Fats</div>
+      <p class="diet-text">Include omega-3 rich foods (avocado, walnuts, olive oil). Healthy fats support testosterone production and reduce exercise-induced inflammation.</p>
+    </div>
+
+    <div class="diet-card">
+      <span class="diet-icon">🥦</span>
+      <div class="diet-title">Micronutrients</div>
+      <p class="diet-text">Fill half your plate with colourful vegetables. Vitamins D, C, and magnesium are critical for recovery, immune function, and sleep quality.</p>
+    </div>
+
+    <div class="diet-card">
+      <span class="diet-icon">🍽️</span>
+      <div class="diet-title">Caloric Balance</div>
+      <p class="diet-text">Track your TDEE and adjust intake for your goal. A 200–300 kcal surplus builds muscle; a 300–500 kcal deficit promotes sustainable fat loss.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════ BMI CALCULATOR ══════════ -->
+<section id="bmi">
+  <div class="reveal">
+    <span class="section-label">Health Metrics</span>
+    <h2 class="section-title">BMI Calculator</h2>
+    <p class="section-sub">Estimate your Body Mass Index instantly. Enter your stats below for a quick health snapshot.</p>
+  </div>
+
+  <div class="bmi-wrapper reveal">
+
+    <!-- Left: form -->
+    <div class="bmi-form-box">
+      <div style="margin-bottom:1.2rem">
+        <div class="scale-title">Unit System</div>
+        <div class="unit-toggle">
+          <button class="unit-btn active" id="metricBtn" onclick="setUnit('metric')">Metric (kg / cm)</button>
+          <button class="unit-btn"        id="imperialBtn" onclick="setUnit('imperial')">Imperial (lb / in)</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label id="heightLabel">Height (cm)</label>
+        <div class="input-row" id="heightInputs">
+          <input type="number" id="height" placeholder="e.g. 175" min="50" max="250" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label id="weightLabel">Weight (kg)</label>
+        <input type="number" id="weight" placeholder="e.g. 72" min="20" max="300" />
+      </div>
+
+      <div class="form-group">
+        <label>Age (optional)</label>
+        <input type="number" id="age" placeholder="e.g. 28" min="5" max="120" />
+      </div>
+
+      <button class="btn-primary" style="width:100%; justify-content:center;" onclick="calculateBMI()">
+        Calculate BMI
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <!-- Right: result -->
+    <div class="bmi-result-box">
+      <div class="bmi-display">
+        <div class="bmi-number" id="bmiNumber">—</div>
+        <div class="bmi-category" id="bmiCategory" style="color:var(--muted)">Enter your stats</div>
+        <p class="bmi-placeholder" id="bmiAdvice" style="margin-top:0.6rem;font-size:0.82rem">Your personalised insight will appear here.</p>
+      </div>
+
+      <div class="bmi-scale">
+        <div class="scale-title">BMI Scale</div>
+        <div class="scale-bar">
+          <div class="scale-needle" id="scaleNeedle"></div>
+        </div>
+        <div class="scale-labels">
+          <span>Underweight<br>&lt;18.5</span>
+          <span>Normal<br>18.5–25</span>
+          <span>Overweight<br>25–30</span>
+          <span>Obese<br>&gt;30</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════ CONTACT ══════════ -->
+<section id="contact">
+  <div class="reveal">
+    <span class="section-label">Get In Touch</span>
+    <h2 class="section-title">Let's Talk Fitness</h2>
+    <p class="section-sub">Have questions about plans, nutrition, or training? Our coaches respond within 24 hours.</p>
+  </div>
+
+  <div class="contact-grid reveal">
+    <div class="contact-info">
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div class="contact-detail">
+          <h4>Location</h4>
+          <p>12 Iron Ave, Performance District, NY 10001</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📧</div>
+        <div class="contact-detail">
+          <h4>Email</h4>
+          <p>coaches@apexfit.com</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div class="contact-detail">
+          <h4>Phone</h4>
+          <p>+1 (800) 273-9348</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🕐</div>
+        <div class="contact-detail">
+          <h4>Hours</h4>
+          <p>Mon–Fri: 6 AM – 10 PM<br>Weekends: 8 AM – 6 PM</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" id="fname" placeholder="John" />
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" id="lname" placeholder="Doe" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="john@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <input type="text" id="subject" placeholder="Training plan enquiry" />
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea id="message" placeholder="Tell us about your fitness goals..."></textarea>
+      </div>
+      <button class="btn-primary" style="width:100%; justify-content:center;" onclick="submitForm()">
+        Send Message
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+      </button>
+      <div class="success-msg" id="successMsg">
+        ✅ Message sent! A coach will respond within 24 hours.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="footer-inner">
+    <a href="#home" class="footer-logo">APEX<span>.</span>FIT</a>
+    <p class="footer-copy">© 2026 Apex Fitness. All rights reserved.</p>
+    <div class="footer-links">
+      <a href="#workouts">Workouts</a>
+      <a href="#diet">Diet</a>
+      <a href="#bmi">BMI</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* ── NAVBAR SCROLL ── */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 30);
+  });
+
+  /* ── HAMBURGER ── */
+  const hamburger   = document.getElementById('hamburger');
+  const mobileMenu  = document.getElementById('mobileMenu');
+
+  hamburger.addEventListener('click', () => {
+    const open = mobileMenu.classList.toggle('open');
+    hamburger.classList.toggle('open', open);
+  });
+
+  function closeMobile() {
+    mobileMenu.classList.remove('open');
+    hamburger.classList.remove('open');
+  }
+
+  /* ── SCROLL REVEAL ── */
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  /* ── BMI CALCULATOR ── */
+  let unit = 'metric';
+
+  function setUnit(u) {
+    unit = u;
+    document.getElementById('metricBtn').classList.toggle('active', u === 'metric');
+    document.getElementById('imperialBtn').classList.toggle('active', u === 'imperial');
+
+    if (u === 'metric') {
+      document.getElementById('heightLabel').textContent = 'Height (cm)';
+      document.getElementById('weightLabel').textContent = 'Weight (kg)';
+      document.getElementById('height').placeholder = 'e.g. 175';
+      document.getElementById('weight').placeholder = 'e.g. 72';
+    } else {
+      document.getElementById('heightLabel').textContent = 'Height (inches)';
+      document.getElementById('weightLabel').textContent = 'Weight (lbs)';
+      document.getElementById('height').placeholder = 'e.g. 69';
+      document.getElementById('weight').placeholder = 'e.g. 158';
+    }
+    // clear
+    document.getElementById('height').value = '';
+    document.getElementById('weight').value = '';
+    resetBMI();
+  }
+
+  function calculateBMI() {
+    let h = parseFloat(document.getElementById('height').value);
+    let w = parseFloat(document.getElementById('weight').value);
+
+    if (!h || !w || h <= 0 || w <= 0) {
+      showBMIError('Please enter valid height and weight.');
+      return;
+    }
+
+    let bmi;
+    if (unit === 'metric') {
+      const hm = h / 100;
+      bmi = w / (hm * hm);
+    } else {
+      // imperial: (weight in lbs / height in inches²) × 703
+      bmi = (w / (h * h)) * 703;
+    }
+
+    bmi = Math.round(bmi * 10) / 10;
+    displayBMI(bmi);
+  }
+
+  function displayBMI(bmi) {
+    const numEl  = document.getElementById('bmiNumber');
+    const catEl  = document.getElementById('bmiCategory');
+    const advEl  = document.getElementById('bmiAdvice');
+    const needle = document.getElementById('scaleNeedle');
+
+    numEl.textContent = bmi;
+
+    let cat, color, advice, needlePct;
+
+    if (bmi < 18.5) {
+      cat = 'Underweight'; color = '#4ccc70'; advice = 'Focus on calorie surplus with protein-rich foods and resistance training to build lean mass.'; needlePct = Math.max(2, (bmi / 18.5) * 15);
+    } else if (bmi < 25) {
+      cat = 'Normal Weight'; color = '#c8f135'; advice = 'Great work! Maintain your routine, prioritise balanced nutrition and consistent training.'; needlePct = 15 + ((bmi - 18.5) / 6.5) * 35;
+    } else if (bmi < 30) {
+      cat = 'Overweight'; color = '#ffb800'; advice = 'A moderate caloric deficit combined with strength training and cardio will help reach your target.'; needlePct = 50 + ((bmi - 25) / 5) * 25;
+    } else {
+      cat = 'Obese'; color = '#ff5050'; advice = 'Consult a healthcare professional. Structured exercise and a supervised nutrition plan are recommended.'; needlePct = Math.min(98, 75 + ((bmi - 30) / 10) * 23);
+    }
+
+    catEl.textContent = cat;
+    catEl.style.color = color;
+    numEl.style.color = color;
+    advEl.textContent = advice;
+
+    needle.classList.add('visible');
+    needle.style.left = needlePct + '%';
+  }
+
+  function resetBMI() {
+    document.getElementById('bmiNumber').textContent = '—';
+    document.getElementById('bmiNumber').style.color = 'var(--accent)';
+    document.getElementById('bmiCategory').textContent = 'Enter your stats';
+    document.getElementById('bmiCategory').style.color = 'var(--muted)';
+    document.getElementById('bmiAdvice').textContent = 'Your personalised insight will appear here.';
+    document.getElementById('scaleNeedle').classList.remove('visible');
+  }
+
+  function showBMIError(msg) {
+    const advEl = document.getElementById('bmiAdvice');
+    advEl.textContent = '⚠️ ' + msg;
+    advEl.style.color = '#ff5050';
+    setTimeout(() => { advEl.style.color = ''; }, 2500);
+  }
+
+  // allow Enter key
+  document.getElementById('height').addEventListener('keydown', e => { if (e.key === 'Enter') calculateBMI(); });
+  document.getElementById('weight').addEventListener('keydown', e => { if (e.key === 'Enter') calculateBMI(); });
+
+  /* ── CONTACT FORM ── */
+  function submitForm() {
+    const fname   = document.getElementById('fname').value.trim();
+    const email   = document.getElementById('email').value.trim();
+    const message = document.getElementById('message').value.trim();
+
+    if (!fname || !email || !message) {
+      alert('Please fill in at least your name, email, and message.');
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      alert('Please enter a valid email address.');
+      return;
+    }
+
+    // Reset fields
+    ['fname','lname','email','subject','message'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+
+    const msg = document.getElementById('successMsg');
+    msg.classList.add('show');
+    setTimeout(() => msg.classList.remove('show'), 5000);
+  }
+</script>
+</body>
+</html>
